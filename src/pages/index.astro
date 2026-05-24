@@ -1,0 +1,798 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+
+// Fetch projects from the Markdown content collections
+const projects = await getCollection('projects');
+
+// Pre-render markdown content for client-side injection in modals
+const projectsWithContent = await Promise.all(
+  projects.map(async (project) => {
+    const { Content } = await render(project);
+    return { project, Content };
+  })
+);
+
+// Map asymmetrical spans repeating logically
+const gridClasses = [
+  "project-card-span-2", // Index 0
+  "project-card-span-1", // Index 1
+  "project-card-span-3", // Index 2 (full width)
+  "project-card-span-1", // Index 3
+  "project-card-span-2", // Index 4
+  "project-card-span-2", // Index 5
+  "project-card-span-1"  // Index 6
+];
+---
+
+<Layout title="Sivaraj — UI Designer & Vibe Coder">
+  <!-- Navigation Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="brand-logo">
+        Sivaraj<span class="logo-dot"></span>
+      </a>
+
+      <!-- Desktop Links (Removed Playground) -->
+      <nav class="desktop-nav">
+        <a href="#work" class="nav-link">Work</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <!-- Modern Mobile Hamburger Circular Toggle -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <div class="burger-box">
+          <span class="burger-line-1"></span>
+          <span class="burger-line-2"></span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile circular reveal menu overlay (Removed Playground) -->
+  <div class="mobile-menu-overlay" aria-hidden="true">
+    <nav class="mobile-menu-links">
+      <a href="#work" class="mobile-menu-link">Work</a>
+      <a href="#about" class="mobile-menu-link">About</a>
+      <a href="#contact" class="mobile-menu-link">Contact</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Hero Section with Shader Background -->
+    <section class="hero-section">
+      <canvas id="hero-shader-canvas"></canvas>
+      <div class="section-container hero-container">
+        <div class="hero-text-content">
+          <h1 class="hero-title">
+            DESIGNING INTERFACES <br/>
+            WITH INTENT.<br/>
+            CODING VISUALS <br/>
+            WITH VIBE.
+          </h1>
+          <p class="hero-subtitle">
+            I am a UI Designer and Vibe Coder who bridges high-fidelity visual precision with lightning-fast prompt-driven prototyping. Building interfaces that react to physical laws, not just database events.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#work" class="btn-cyber btn-cyber-primary">EXPLORE PROJECTS</a>
+            <a href="#contact" class="btn-cyber">GET IN TOUCH</a>
+          </div>
+        </div>
+
+        <!-- Vibe Terminal Widget -->
+        <div class="vibe-terminal">
+          <div class="terminal-header">
+            <div class="terminal-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="terminal-title">vibe-coder@sivaraj:~</div>
+          </div>
+          <div class="terminal-body-grid">
+            <div class="terminal-console-pane">
+              <div class="terminal-output" id="terminal-output">
+                Welcome to Sivaraj's Vibe Shell.
+                Initializing assets... Done.
+              </div>
+              <div class="terminal-input-line">
+                <span class="prompt">$</span>
+                <span id="terminal-cmd"></span>
+                <span class="cursor-blink">_</span>
+              </div>
+              <button class="btn-cyber" id="terminal-run-btn" style="margin-top: 1rem; width: 100%; justify-content: center; padding: 0.5rem;">
+                RUN VIBE COMMAND
+              </button>
+            </div>
+            <div class="terminal-visual-pane">
+              <div class="visual-pane-title">LIVE RENDER VIEW</div>
+              <div class="terminal-visual-inner" id="terminal-visual-inner">
+                <!-- SVG injected dynamically via main.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work Section (Asymmetric Grid & Paginated list) -->
+    <section class="work-section" id="work">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">SELECTED WORK</h2>
+          <p class="section-description">
+            A curated showcase of design systems, creative applications, and interfaces constructed with precision design and kinetic code. Click on any card for details.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          {projects.map((project, idx) => {
+            const gridClass = gridClasses[idx % gridClasses.length];
+            
+            return (
+              <article 
+                class={`project-card ${gridClass}`}
+                data-id={project.id}
+                data-title={project.data.title}
+                data-client={project.data.client}
+                data-year={project.data.year}
+                data-role={project.data.role}
+                data-image={project.data.image}
+                data-github={project.data.github || ''}
+                data-demo={project.data.demo || ''}
+                data-tags={JSON.stringify(project.data.tags)}
+              >
+                <div class="project-card-inner">
+                  <div class="project-img-wrapper">
+                    <img class="project-card-img" src={project.data.image} alt={project.data.title} loading="lazy" />
+                    <div class="project-card-accent-line" style={`background-color: ${project.data.accent};`}></div>
+                  </div>
+                  <div class="project-card-info">
+                    <div class="project-card-meta">
+                      <span class="project-card-year">{project.data.year}</span>
+                      <span class="project-card-client">{project.data.client}</span>
+                    </div>
+                    <h3 class="project-card-title">{project.data.title}</h3>
+                    <p class="project-card-summary">{project.data.summary}</p>
+                    <div class="project-card-tags">
+                      {project.data.tags.slice(0, 3).map(tag => (
+                        <span class="project-card-tag">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <!-- Pagination Action Button -->
+        <div class="view-more-container">
+          <button class="btn-cyber btn-cyber-primary" id="view-more-btn">
+            VIEW MORE PROJECTS <span style="font-family: sans-serif; font-size: 0.8rem; margin-left: 0.35rem;">↓</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+      <div class="section-container about-grid">
+        <div class="about-statement">
+          <p class="about-kicker">PHILOSOPHY</p>
+          <h2 class="about-statement-text">
+            Coding is a vibe.<br/>
+            Design is the constraints.<br/>
+            Great products balance both.
+          </h2>
+        </div>
+        <div class="about-bio">
+          <p>
+            As a UI designer, I establish rigid grids, solid typography scales, and clean visual hierarchies to guide user attention. 
+          </p>
+          <p style="margin-top: 1.5rem;">
+            As a vibe coder, I break past boilerplate limits using instant browser prototyping. I code physical transitions, reactive canvas scenes, and interactive modules that give software an organic, tangible feedback feel.
+          </p>
+          <p style="margin-top: 1.5rem;">
+            I believe modern web apps shouldn't feel like static templates. They should react to mouse velocity, orient using physics, and respond with premium, lightweight visual feedback.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+      <div class="section-container contact-container">
+        <h2 class="contact-title">ALIGN THE VIBE</h2>
+        <p class="contact-description">
+          Want to discuss high-fidelity interfaces, creative engineering systems, or design collaborations? Let's connect.
+        </p>
+        <div class="contact-actions">
+          <a href="mailto:sivaraj@example.com" class="btn-cyber btn-cyber-primary" style="padding: 1.25rem 2.5rem; font-size: 1rem;">
+            sivaraj@example.com <span style="font-family: sans-serif; margin-left: 0.5rem;">↗</span>
+          </a>
+          <div class="contact-socials" style="margin-top: 2rem; display: flex; gap: 1.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">
+            <a href="https://github.com" target="_blank" class="social-link">GITHUB</a>
+            <a href="https://linkedin.com" target="_blank" class="social-link">LINKEDIN</a>
+            <a href="https://dribbble.com" target="_blank" class="social-link">DRIBBBLE</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="section-container footer-inner">
+      <p>&copy; {new Date().getFullYear()} SIVARAJ. ALL RIGHTS RESERVED.</p>
+      <p style="font-family: var(--font-mono); font-size: 0.75rem;">BUILT WITH ASTRO + OKLCH + KINETIC SHADERS</p>
+    </div>
+  </footer>
+
+  <!-- Hidden markdown pre-renders for Javascript dynamic injection -->
+  <div class="project-content-templates" style="display: none;" aria-hidden="true">
+    {projectsWithContent.map(({ project, Content }) => (
+      <div id={`content-${project.id}`}>
+        <Content />
+      </div>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  /* Navigation Header Styling */
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 995;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(18, 20, 26, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.25rem var(--spacing-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand-logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .logo-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-mint);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-mint);
+  }
+
+  .desktop-nav {
+    display: none;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .desktop-nav {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    transition: color 0.3s;
+  }
+
+  .nav-link:hover {
+    color: var(--accent-mint);
+  }
+
+  /* Modern Circular Hamburger Menu Button */
+  .mobile-menu-toggle {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 995;
+    padding: 0;
+    transition: border-color 0.4s var(--ease-out-expo), background-color 0.4s var(--ease-out-expo);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-menu-toggle {
+      display: none;
+    }
+  }
+
+  .burger-box {
+    width: 22px;
+    height: 14px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .burger-line-1,
+  .burger-line-2 {
+    display: block;
+    height: 1.5px;
+    background-color: var(--text-primary);
+    transition: transform 0.4s var(--ease-out-expo), width 0.4s var(--ease-out-expo), align-self 0.4s var(--ease-out-expo);
+  }
+
+  .burger-line-1 {
+    width: 22px;
+  }
+
+  .burger-line-2 {
+    width: 14px;
+    align-self: flex-end; /* Right align the shorter line */
+  }
+
+  /* Hover transitions */
+  .mobile-menu-toggle:hover {
+    border-color: var(--accent-mint);
+  }
+
+  .mobile-menu-toggle:hover .burger-line-2 {
+    width: 22px;
+  }
+
+  /* Active state morph styling */
+  .mobile-menu-toggle.is-active {
+    border-color: var(--accent-violet);
+    background-color: rgba(200, 100, 255, 0.05);
+  }
+
+  .mobile-menu-toggle.is-active .burger-line-1 {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .mobile-menu-toggle.is-active .burger-line-2 {
+    width: 22px;
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  /* Hero Section & Canvas Shader background */
+  .hero-section {
+    min-height: 100vh;
+    padding-top: 100px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+  }
+
+  #hero-shader-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-container {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, 5vw, 4.5rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 4px 30px rgba(10, 10, 15, 0.7);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    margin-bottom: 2.5rem;
+    color: var(--text-primary);
+    opacity: 0.85;
+    text-shadow: 0 2px 20px rgba(10, 10, 15, 0.7);
+  }
+
+  .hero-cta-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* Vibe Terminal styling */
+  .vibe-terminal {
+    background-color: var(--bg-terminal);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    height: 420px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  .terminal-header {
+    background-color: var(--bg-surface);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .terminal-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+  }
+
+  .terminal-dots span:nth-child(1) { background-color: #ef4444; }
+  .terminal-dots span:nth-child(2) { background-color: #eab308; }
+  .terminal-dots span:nth-child(3) { background-color: #22c55e; }
+
+  .terminal-title {
+    margin-left: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .terminal-body-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    height: calc(100% - 34px);
+  }
+
+  @media (min-width: 480px) {
+    .terminal-body-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+
+  .terminal-console-pane {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  @media (min-width: 480px) {
+    .terminal-console-pane {
+      border-bottom: none;
+      border-right: 1px solid var(--border-color);
+    }
+  }
+
+  .terminal-output {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  :global(.cmd-echo) {
+    color: var(--accent-mint);
+  }
+
+  .terminal-input-line {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    color: var(--text-primary);
+  }
+
+  .terminal-input-line .prompt {
+    color: var(--accent-violet);
+  }
+
+  .terminal-visual-pane {
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(0,0,0,0.15);
+  }
+
+  .visual-pane-title {
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+    letter-spacing: 0.05em;
+  }
+
+  .terminal-visual-inner {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  :global(.terminal-svg) {
+    width: 80%;
+    max-height: 180px;
+  }
+
+  /* Work Section */
+  .work-section {
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+  }
+
+  .section-header {
+    max-width: 700px;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Asymmetric spanning rules */
+  @media (min-width: 768px) {
+    .project-card-span-2 {
+      grid-column: span 2;
+    }
+    .project-card-span-1 {
+      grid-column: span 1;
+    }
+    .project-card-span-3 {
+      grid-column: span 3;
+    }
+  }
+
+  .project-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s;
+    transform-style: preserve-3d;
+  }
+
+  .project-card:hover {
+    border-color: var(--accent-violet);
+  }
+
+  .project-card-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transform: translateZ(20px);
+  }
+
+  .project-img-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .project-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .project-card:hover .project-card-img {
+    transform: scale(1.05);
+  }
+
+  .project-card-accent-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+  }
+
+  .project-card-info {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .project-card-title {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-card-summary {
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    flex: 1;
+  }
+
+  .project-card-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .project-card-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    padding: 0.15rem 0.5rem;
+    border-radius: 99px;
+  }
+
+  /* View More Button styling */
+  .view-more-container {
+    text-align: center;
+    margin-top: 4rem;
+  }
+
+  /* About Section */
+  .about-section {
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  @media (min-width: 768px) {
+    .about-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .about-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent-mint);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .about-statement-text {
+    font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .about-bio {
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Contact Section */
+  .contact-section {
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+  }
+
+  .contact-container {
+    max-width: 800px;
+    padding: var(--spacing-xl) var(--spacing-sm);
+  }
+
+  .contact-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact-description {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    margin: 0 auto 3rem auto;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .social-link {
+    transition: color 0.3s;
+  }
+
+  .social-link:hover {
+    color: var(--accent-mint);
+  }
+
+  /* Footer Section */
+  .footer {
+    background-color: var(--bg-terminal);
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+  }
+
+  .footer-inner {
+    padding: var(--spacing-md) var(--spacing-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.8rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+    }
+  }
+</style>

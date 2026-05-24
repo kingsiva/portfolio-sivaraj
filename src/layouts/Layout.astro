@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { 
+	title = "Sivaraj — UI Designer & Vibe Coder", 
+	description = "Awwwards-level interactive portfolio showcasing advanced user interfaces and dynamic creative coding experiences by Sivaraj."
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+		<!-- SEO Meta Tags -->
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content="Sivaraj" />
+		<meta name="robots" content="index, follow" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		
+		<!-- Open Graph / Social sharing -->
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:site_name" content="Sivaraj Portfolio" />
+	</head>
+	<body>
+		<!-- Cyber Background Effects -->
+		<div class="cyber-grid-overlay" aria-hidden="true"></div>
+		<div class="noise-overlay" aria-hidden="true"></div>
+		
+		<!-- Custom Interactive Cursor -->
+		<div class="custom-cursor" aria-hidden="true"></div>
+		<div class="custom-cursor-dot" aria-hidden="true"></div>
+
+		<!-- Page Content -->
+		<slot />
+
+		<!-- Dynamic Case Study Modal Popup -->
+		<div class="modal-overlay" aria-hidden="true" role="dialog">
+			<div class="modal-container">
+				<button class="modal-close-btn" aria-label="Close modal">✕</button>
+				<img class="modal-hero-img" src="" alt="Project Preview" />
+				<div class="modal-body">
+					<h2 class="modal-title"></h2>
+					<div class="modal-tags-container" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; margin-bottom: 1.5rem;"></div>
+					
+					<div class="modal-header-meta">
+						<div class="modal-meta-item">
+							<span>Client</span>
+							<p class="modal-client"></p>
+						</div>
+						<div class="modal-meta-item">
+							<span>Year</span>
+							<p class="modal-year"></p>
+						</div>
+						<div class="modal-meta-item">
+							<span>Role</span>
+							<p class="modal-role"></p>
+						</div>
+					</div>
+					
+					<div class="modal-content-markdown">
+						<!-- JavaScript dynamically injects markdown content here -->
+					</div>
+					
+					<div class="modal-actions" style="margin-top: 3rem; display: flex; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+						<a class="btn-cyber btn-cyber-primary modal-demo-link" href="#" target="_blank">
+							LIVE DEMO <span style="font-family: sans-serif; font-size: 0.8rem; margin-left: 0.25rem;">↗</span>
+						</a>
+						<a class="btn-cyber modal-github-link" href="#" target="_blank">
+							SOURCE CODE <span style="font-family: sans-serif; font-size: 0.8rem; margin-left: 0.25rem;">↗</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Client Logic Bundle -->
+		<script src="../scripts/main.js"></script>
+	</body>
+</html>
