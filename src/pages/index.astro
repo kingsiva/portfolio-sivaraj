@@ -23,6 +23,21 @@ const gridClasses = [
   "project-card-span-2", // Index 5
   "project-card-span-1"  // Index 6
 ];
+
+// Generate random box-shadow stars for space background at build time
+const generateStars = (count: number) => {
+  const shadows = [];
+  for (let i = 0; i < count; i++) {
+    const x = Math.floor(Math.random() * 2000) - 1000;
+    const y = Math.floor(Math.random() * 2000) - 1000;
+    shadows.push(`${x}px ${y}px #ffffff`);
+  }
+  return shadows.join(', ');
+};
+
+const starsLayer1 = generateStars(120);
+const starsLayer2 = generateStars(80);
+const starsLayer3 = generateStars(40);
 ---
 
 <Layout title="Sivaraj — UI Designer & Vibe Coder">
@@ -62,7 +77,16 @@ const gridClasses = [
   <main>
     <!-- Hero Section with Shader Background -->
     <section class="hero-section">
-      <canvas id="hero-shader-canvas"></canvas>
+      <!-- Space Background with Moving Stars & Shooting Stars -->
+      <div class="space-background" aria-hidden="true">
+        <div class="star-layer star-layer-1" style={`box-shadow: ${starsLayer1}`}></div>
+        <div class="star-layer star-layer-2" style={`box-shadow: ${starsLayer2}`}></div>
+        <div class="star-layer star-layer-3" style={`box-shadow: ${starsLayer3}`}></div>
+        <div class="shooting-star ss-1"></div>
+        <div class="shooting-star ss-2"></div>
+        <div class="shooting-star ss-3"></div>
+        <div class="shooting-star ss-4"></div>
+      </div>
       <div class="section-container hero-container">
         <div class="hero-text-content">
           <h1 class="hero-title">
@@ -386,7 +410,8 @@ const gridClasses = [
     overflow: hidden;
   }
 
-  #hero-shader-canvas {
+  /* Space warp stars animation background */
+  .space-background {
     position: absolute;
     top: 0;
     left: 0;
@@ -394,6 +419,124 @@ const gridClasses = [
     height: 100%;
     z-index: 1;
     pointer-events: none;
+    overflow: hidden;
+    background-color: var(--bg-color);
+  }
+
+  .star-layer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 2px;
+    background: transparent;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .star-layer-1 {
+    animation: zoomWarp 24s linear infinite;
+  }
+
+  .star-layer-2 {
+    animation: zoomWarp 18s linear infinite;
+    animation-delay: -6s;
+  }
+
+  .star-layer-3 {
+    animation: zoomWarp 12s linear infinite;
+    animation-delay: -12s;
+  }
+
+  @keyframes zoomWarp {
+    0% {
+      transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.55;
+    }
+    90% {
+      opacity: 0.55;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(2.2) rotate(15deg);
+      opacity: 0;
+    }
+  }
+
+  .shooting-star {
+    position: absolute;
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, #ffffff, transparent);
+    filter: drop-shadow(0 0 4px #ffffff);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ss-1 {
+    top: 20%;
+    left: 80%;
+    transform: rotate(-35deg);
+    animation: shoot1 10s ease-in-out infinite;
+    animation-delay: 1s;
+  }
+
+  .ss-2 {
+    top: 45%;
+    left: 90%;
+    transform: rotate(-45deg);
+    animation: shoot2 14s ease-in-out infinite;
+    animation-delay: 4s;
+    background: linear-gradient(90deg, var(--accent-mint), transparent);
+    filter: drop-shadow(0 0 5px var(--accent-mint));
+  }
+
+  .ss-3 {
+    top: 15%;
+    left: 70%;
+    transform: rotate(-30deg);
+    animation: shoot3 12s ease-in-out infinite;
+    animation-delay: 7s;
+    background: linear-gradient(90deg, var(--accent-violet), transparent);
+    filter: drop-shadow(0 0 5px var(--accent-violet));
+  }
+
+  .ss-4 {
+    top: 65%;
+    left: 85%;
+    transform: rotate(-40deg);
+    animation: shoot4 16s ease-in-out infinite;
+    animation-delay: 10s;
+  }
+
+  @keyframes shoot1 {
+    0% { transform: translate(0, 0) rotate(-35deg); opacity: 0; }
+    1% { opacity: 0.8; }
+    5% { transform: translate(-300px, 210px) rotate(-35deg); opacity: 0; }
+    100% { transform: translate(-300px, 210px) rotate(-35deg); opacity: 0; }
+  }
+
+  @keyframes shoot2 {
+    0% { transform: translate(0, 0) rotate(-45deg); opacity: 0; }
+    1% { opacity: 0.8; }
+    4% { transform: translate(-400px, 400px) rotate(-45deg); opacity: 0; }
+    100% { transform: translate(-400px, 400px) rotate(-45deg); opacity: 0; }
+  }
+
+  @keyframes shoot3 {
+    0% { transform: translate(0, 0) rotate(-30deg); opacity: 0; }
+    1% { opacity: 0.8; }
+    5% { transform: translate(-350px, 200px) rotate(-30deg); opacity: 0; }
+    100% { transform: translate(-350px, 200px) rotate(-30deg); opacity: 0; }
+  }
+
+  @keyframes shoot4 {
+    0% { transform: translate(0, 0) rotate(-40deg); opacity: 0; }
+    1% { opacity: 0.8; }
+    4% { transform: translate(-450px, 380px) rotate(-40deg); opacity: 0; }
+    100% { transform: translate(-450px, 380px) rotate(-40deg); opacity: 0; }
   }
 
   .hero-container {
